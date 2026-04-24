@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Should/Shouldn't Game - Mrs. Doaa Fathi</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #3498db; --success: #2ecc71; --danger: #e74c3c; --gold: #f1c40f; --brand: #2c3e50;
+        }
+        body {
+            font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+            background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            height: 100vh; margin: 0; overflow: hidden;
+        }
+        
+        /* Branded Header */
+        .brand-header {
+            color: white; font-size: 2.2rem; margin-bottom: 15px; text-shadow: 3px 3px 0px var(--primary);
+            font-weight: bold; text-align: center;
+        }
+
+        #game-box {
+            background: white; width: 90%; max-width: 600px;
+            padding: 30px; border-radius: 40px; text-align: center;
+            box-shadow: 0 20px 0px rgba(0,0,0,0.1); border: 10px solid var(--primary);
+            position: relative;
+        }
+        
+        .q-card { background: #f0faff; padding: 30px; border-radius: 20px;
+                  font-size: 2rem; margin: 20px 0; border: 4px dashed var(--primary); color: #333; }
+        
+        .btn {
+            padding: 15px 40px; font-size: 1.8rem; border: none; border-radius: 25px;
+            cursor: pointer; color: white; transition: 0.2s; font-weight: bold;
+            box-shadow: 0 8px 0px rgba(0,0,0,0.2); margin: 10px;
+        }
+        .btn-yes { background: var(--success); box-shadow: 0 8px 0px #27ae60; }
+        .btn-no { background: var(--danger); box-shadow: 0 8px 0px #c0392b; }
+        .btn:active { transform: translateY(4px); box-shadow: 0 4px 0px rgba(0,0,0,0.2); }
+        
+        /* Professional Certificate */
+        #certificate {
+            display: none; background: #fff; padding: 40px; border: 15px double var(--gold);
+            border-radius: 20px; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); width: 85%; z-index: 100; box-shadow: 0 0 100px rgba(0,0,0,0.5);
+        }
+        .cert-title { color: var(--gold); font-size: 35pt; margin: 0; text-shadow: 1px 1px 2px #000; }
+        .cert-name { font-size: 28pt; color: var(--primary); text-decoration: underline; margin: 20px 0; font-family: 'Cursive', sans-serif; }
+        
+        .signature-box {
+            margin-top: 40px; border-top: 2px solid #ddd; padding-top: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .teacher-sig { font-size: 1.5rem; color: var(--brand); font-weight: bold; }
+
+        footer { margin-top: 20px; font-size: 1.4rem; color: #fff; font-weight: bold; background: rgba(0,0,0,0.2); padding: 5px 20px; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="brand-header">Mrs. Doaa Fathi's Classroom 🍎</div>
+
+<div id="game-box">
+    <div id="score-label" style="font-size: 1.5rem; font-weight: bold;">Score: <span id="score" style="color: var(--primary);">0</span> ⭐</div>
+    
+    <div id="setup">
+        <h2 style="color: var(--brand);">Ready to be a Star?</h2>
+        <p style="font-size: 1.5rem;">Enter your name, champion:</p>
+        <input type="text" id="studentName" placeholder="Your Name Here" style="padding: 15px; font-size: 1.4rem; border-radius: 15px; border: 3px solid var(--primary); width: 80%; text-align: center;"><br><br>
+        <button class="btn btn-yes" onclick="startGame()">Start Learning! 🚀</button>
+    </div>
+
+    <div id="quiz" style="display:none;">
+        <div class="q-card" id="questionText">...</div>
+        <div id="btns">
+            <button class="btn btn-yes" onclick="answer('should')">Should</button>
+            <button class="btn btn-no" onclick="answer('shouldn\'t')">Shouldn't</button>
+        </div>
+    </div>
+</div>
+
+<div id="certificate">
+    <div class="cert-title">CERTIFICATE</div>
+    <p style="font-size: 1.6rem; margin: 10px 0;">Outstanding Achievement!</p>
+    <p style="font-size: 1.2rem;">This is to certify that:</p>
+    <div class="cert-name" id="display-name">Student Name</div>
+    <p style="font-size: 1.3rem;">Has successfully mastered <b>"Should & Shouldn't"</b></p>
+    <h3 style="font-size: 2rem;">Result: <span id="display-score" style="color: var(--success);">100/100</span></h3>
+    
+    <div class="signature-box">
+        <div style="text-align: left;">
+            <span style="font-size: 0.9rem; color: #888;">Date: 24/04/2026</span>
+        </div>
+        <div class="teacher-sig">
+            <span style="font-size: 1rem; font-weight: normal; color: #666;">Teacher:</span><br>
+            Mrs. Doaa Fathi ✨
+        </div>
+    </div>
+    <br>
+    <button class="btn btn-yes" onclick="location.reload()" style="font-size: 1.2rem; padding: 10px 20px;">Try Again 🔄</button>
+</div>
+
+<footer>Created with ❤️ by Mrs. Doaa Fathi</footer>
+
+<script>
+    const questions = [
+        { q: "You ________ drink milk to be strong.", a: "should" },
+        { q: "You ________ shout in the classroom.", a: "shouldn't" },
+        { q: "You ________ wear a life jacket on a boat.", a: "should" },
+        { q: "You ________ throw trash in the sea.", a: "shouldn't" },
+        { q: "You ________ help your friends.", a: "should" },
+        { q: "You ________ touch hot things.", a: "shouldn't" }
+    ];
+
+    let currentQ = 0; let score = 0; let student = "";
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(freq, type) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = type; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+    }
+
+    function startGame() {
+        student = document.getElementById('studentName').value || "Super Student";
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('quiz').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentQ < questions.length) {
+            document.getElementById('questionText').innerText = questions[currentQ].q;
+        } else {
+            showCertificate();
+        }
+    }
+
+    function answer(choice) {
+        if (choice === questions[currentQ].a) {
+            score += 20;
+            document.getElementById('score').innerText = score;
+            playSound(880, 'sine');
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        } else {
+            playSound(150, 'sawtooth');
+        }
+        currentQ++;
+        setTimeout(showQuestion, 600);
+    }
+
+    function showCertificate() {
+        document.getElementById('game-box').style.display = 'none';
+        document.querySelector('.brand-header').style.display = 'none';
+        document.getElementById('certificate').style.display = 'block';
+        document.getElementById('display-name').innerText = student;
+        document.getElementById('display-score').innerText = score + " / " + (questions.length * 20);
+        
+        var duration = 5 * 1000;
+        var animationEnd = Date.now() + duration;
+        var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+        var interval = setInterval(function() {
+            var timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) { return clearInterval(interval); }
+            var particleCount = 50 * (timeLeft / duration);
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+    }
+</script>
+</body>
+</html>
